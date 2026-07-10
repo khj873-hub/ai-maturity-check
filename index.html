@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 활용 성숙도 자가진단 | 비즈니스 아키텍트</title>
+<style>
+  :root{
+    --navy:#0f1b3d;
+    --navy2:#16255a;
+    --gold:#c9a24b;
+    --gold-soft:#e7cf94;
+    --ink:#1a2238;
+    --paper:#f6f4ee;
+    --line:#e3ddcd;
+    --muted:#6b7280;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:0 18px 80px;}
+
+  /* Header */
+  header{
+    background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 100%);
+    color:#fff;
+    text-align:center;
+    padding:44px 24px 40px;
+    border-bottom:3px solid var(--gold);
+  }
+  header .badge{
+    display:inline-block;font-size:12px;letter-spacing:2px;
+    color:var(--gold-soft);border:1px solid rgba(201,162,75,.5);
+    padding:5px 14px;border-radius:20px;margin-bottom:18px;
+  }
+  header h1{font-size:26px;font-weight:800;line-height:1.35;letter-spacing:-.5px;}
+  header h1 b{color:var(--gold);}
+  header p{margin-top:14px;font-size:14px;color:#c7cde0;}
+
+  /* Progress */
+  .progress-bar{
+    position:sticky;top:0;z-index:20;
+    background:var(--paper);
+    padding:12px 18px;border-bottom:1px solid var(--line);
+    max-width:640px;margin:0 auto;
+  }
+  .progress-track{height:8px;background:#e6e1d4;border-radius:8px;overflow:hidden;}
+  .progress-fill{height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold-soft));transition:width .3s ease;}
+  .progress-label{font-size:12px;color:var(--muted);margin-top:6px;text-align:right;}
+  .progress-label b{color:var(--navy);}
+  .multi-tip{color:var(--gold);font-weight:700;}
+
+  .intro{padding:26px 4px 8px;font-size:14px;color:#444;}
+  .intro strong{color:var(--navy);}
+
+  /* Level group */
+  .level{margin-top:26px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 2px 10px rgba(15,27,61,.04);}
+  .level-head{
+    background:var(--navy);color:#fff;padding:14px 18px;
+    display:flex;align-items:center;gap:10px;
+  }
+  .level-head .lv{font-size:12px;font-weight:700;color:var(--navy);background:var(--gold);padding:3px 9px;border-radius:6px;letter-spacing:.5px;}
+  .level-head .ttl{font-size:16px;font-weight:700;}
+  .level-head .emo{margin-left:auto;font-size:20px;}
+
+  .q{
+    display:flex;align-items:flex-start;gap:13px;
+    padding:15px 18px;border-top:1px solid #f0ece0;cursor:pointer;
+    transition:background .15s;
+  }
+  .q:first-of-type{border-top:none;}
+  .q:active{background:#faf8f2;}
+  .q .box{
+    flex:0 0 24px;width:24px;height:24px;border:2px solid #cfc7b2;border-radius:7px;
+    margin-top:1px;display:flex;align-items:center;justify-content:center;
+    transition:all .15s;
+  }
+  .q .box svg{width:14px;height:14px;opacity:0;transform:scale(.5);transition:all .15s;}
+  .q.on .box{background:var(--gold);border-color:var(--gold);}
+  .q.on .box svg{opacity:1;transform:scale(1);}
+  .q .txt{font-size:14.5px;color:#2a2f42;}
+  .q .num{color:var(--gold);font-weight:700;margin-right:5px;}
+  .q.on .txt{color:#1a2238;font-weight:500;}
+
+  /* Result button */
+  .cta-run{
+    margin-top:32px;width:100%;padding:17px;border:none;border-radius:14px;
+    background:linear-gradient(135deg,var(--navy),var(--navy2));
+    color:var(--gold-soft);font-size:16px;font-weight:700;cursor:pointer;
+    letter-spacing:.5px;box-shadow:0 6px 18px rgba(15,27,61,.18);
+    transition:transform .12s;
+  }
+  .cta-run:active{transform:scale(.98);}
+
+  /* Result */
+  #result{display:none;margin-top:30px;}
+  .result-card{
+    border:2px solid var(--gold);border-radius:20px;background:#fff;
+    overflow:hidden;box-shadow:0 10px 30px rgba(15,27,61,.12);
+  }
+  .rc-top{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff;padding:30px 24px;text-align:center;}
+  .rc-top .score{font-size:13px;color:var(--gold-soft);letter-spacing:1px;}
+  .rc-top .lvbig{font-size:34px;font-weight:800;margin:8px 0 4px;color:var(--gold);}
+  .rc-top .lvname{font-size:18px;font-weight:700;}
+  .rc-top .lvemo{font-size:38px;margin-bottom:6px;}
+  .rc-body{padding:24px;}
+  .rc-body .desc{font-size:15px;color:#333;margin-bottom:20px;}
+  .rc-body .keyk{
+    background:var(--paper);border-left:4px solid var(--gold);
+    padding:14px 16px;border-radius:0 10px 10px 0;font-size:14.5px;
+  }
+  .rc-body .keyk .kt{font-weight:700;color:var(--navy);display:block;margin-bottom:5px;font-size:13px;letter-spacing:.5px;}
+
+  /* Ladder */
+  .ladder{margin-top:22px;display:flex;flex-direction:column;gap:6px;}
+  .rung{
+    display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;
+    font-size:13.5px;background:#f4f1e9;color:#8a8574;
+  }
+  .rung .r-lv{font-weight:800;flex:0 0 58px;}
+  .rung.done{background:#eef0f6;color:#3a4a7a;}
+  .rung.cur{background:var(--gold);color:var(--navy);font-weight:700;box-shadow:0 4px 12px rgba(201,162,75,.35);}
+  .rung .r-emo{margin-left:auto;}
+
+  .share{margin-top:26px;text-align:center;}
+  .share p{font-size:14px;color:#444;margin-bottom:14px;}
+  .share .btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+  .share button{
+    border:1px solid var(--navy);background:#fff;color:var(--navy);
+    padding:11px 20px;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;
+  }
+  .share button.primary{background:var(--navy);color:var(--gold-soft);border:none;}
+  .retry{margin-top:18px;text-align:center;}
+  .retry button{background:none;border:none;color:var(--muted);font-size:13px;text-decoration:underline;cursor:pointer;}
+
+  footer{text-align:center;padding:30px 20px 10px;color:var(--muted);font-size:12px;}
+  footer b{color:var(--navy);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">AI 활용 성숙도 자가진단</div>
+  <h1>당신의 AI 활용 수준은<br><b>몇 단계</b>인가요?</h1>
+  <p>20문항 · 약 2분 · 해당되는 항목 <b style="color:var(--gold-soft)">모두 중복 체크</b></p>
+</header>
+
+<div class="progress-bar">
+  <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+  <div class="progress-label"><span class="multi-tip">중복 선택 OK</span> · <b id="pcount">0</b> / 20 체크</div>
+</div>
+
+<div class="wrap">
+  <div class="intro">
+    해당되는 항목에 <strong>탭(클릭)</strong>하세요. <strong>여러 개 중복 체크 가능</strong>합니다 ✅
+    AI를 <strong>얼마나 자주</strong> 쓰는지가 아니라 <strong>어떻게 다루는지</strong>를 봅니다.
+    솔직하게 체크할수록 정확합니다.
+  </div>
+
+  <div id="quiz"></div>
+
+  <button class="cta-run" id="runBtn">내 AI 활용 수준 확인하기 →</button>
+
+  <div id="result">
+    <div class="result-card">
+      <div class="rc-top">
+        <div class="lvemo" id="rEmo"></div>
+        <div class="score" id="rScore"></div>
+        <div class="lvbig" id="rLv"></div>
+        <div class="lvname" id="rName"></div>
+      </div>
+      <div class="rc-body">
+        <div class="desc" id="rDesc"></div>
+        <div class="keyk">
+          <span class="kt">🔑 다음 단계로 올라가는 딱 한 가지</span>
+          <span id="rKey"></span>
+        </div>
+        <div class="ladder" id="rLadder"></div>
+      </div>
+    </div>
+
+    <div class="share">
+      <p>결과가 나왔다면, 지금 위치에서 <b>딱 한 칸 위</b>를 향하면 됩니다. 🙏</p>
+      <div class="btns">
+        <button class="primary" id="copyBtn">결과 문구 복사하기</button>
+        <button id="reshare" onclick="document.getElementById('result').scrollIntoView({behavior:'smooth'})">결과 다시 보기</button>
+      </div>
+    </div>
+    <div class="retry"><button onclick="resetQuiz()">↺ 처음부터 다시 진단하기</button></div>
+  </div>
+</div>
+
+<footer>
+  20년 IT 설계 노하우로 복잡한 비즈니스를 단순하게 리모델링하는 <b>비즈니스 아키텍트</b><br>
+  #1인기업 #AI자동화 #비즈니스아키텍트
+</footer>
+
+<script>
+const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke="#0f1b3d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const levels = [
+  { lv:"LEVEL 1", name:"질문자", emo:"🙋", tag:"물어보고 답 받는 단계",
+    head:"AI를 이렇게 쓰고 있나요?", hemo:"💬",
+    qs:[
+      "AI에게 질문하고 나온 답을 복사해서 바로 사용한 적이 있다",
+      "매번 새 대화를 시작할 때 내 상황을 처음부터 다시 설명한다",
+      "주로 '검색 대신' AI에게 물어보는 용도로 쓴다",
+      "어떤 AI 도구를 써야 할지 잘 몰라 하나만 계속 쓴다"
+    ],
+    desc:"AI와 친해지는 출발선입니다. 누구나 여기서 시작합니다. 좋은 답을 받았다면 그 질문(프롬프트)을 버리지 말고 모아두는 것부터가 다음 단계의 시작입니다.",
+    key:"잘 나온 프롬프트를 버리지 말고 저장하세요. 그것만으로 Level 2로 올라갑니다." },
+  { lv:"LEVEL 2", name:"활용자", emo:"🛠️", tag:"도구를 골라 쓰는 단계",
+    head:"이런 습관이 있나요?", hemo:"🗂️",
+    qs:[
+      "자주 쓰는 프롬프트를 어딘가에 저장해두고 재사용한다",
+      "글쓰기·이미지·요약 등 용도별로 다른 AI 도구를 구분해서 쓴다",
+      "'이렇게 물어보면 더 좋은 답이 나온다'는 나만의 요령이 있다",
+      "AI 결과물을 그대로 쓰지 않고 내 스타일로 다듬어서 쓴다"
+    ],
+    desc:"'AI 잘 쓴다'는 소리를 듣는 대부분이 여기입니다. 도구를 능숙하게 다루지만, 아직은 작업이 하나씩 흩어져 있습니다. 이제 그 작업들을 이어붙일 차례입니다.",
+    key:"흩어진 작업을 '1단계-2단계-3단계'로 이어붙여 보세요. 흐름이 생기면 Level 3입니다." },
+  { lv:"LEVEL 3", name:"조립자", emo:"🧩", tag:"흐름을 만드는 단계",
+    head:"여기까지 해봤나요?", hemo:"🔗",
+    qs:[
+      "'키워드 뽑기 → 초안 → 검수'처럼 여러 단계를 이어서 작업한다",
+      "브랜드 톤이나 금지어 같은 규칙을 문서로 정리해 AI에게 준다",
+      "한 번 만든 작업 흐름을 다른 주제에도 그대로 재활용한다",
+      "AI에게 '너는 어떤 역할이야'라고 페르소나를 부여해서 쓴다"
+    ],
+    desc:"상위권의 문이 열리는 지점입니다. 이제 AI를 '한 번 쓰고 마는 도구'가 아니라 '반복 가능한 흐름'으로 다룹니다. 다음은 이 흐름을 여러 AI가 나눠 맡게 하는 단계입니다.",
+    key:"작업 흐름을 '팀장이 팀원에게 시키듯' 나눠보세요. 역할 분담이 시작되면 Level 4입니다." },
+  { lv:"LEVEL 4", name:"설계자", emo:"🏗️", tag:"시스템을 짓는 단계",
+    head:"혹시 이것도 하고 있나요?", hemo:"⚙️",
+    qs:[
+      "여러 AI 작업을 '팀장 → 팀원' 구조로 나눠서 자동 실행한다",
+      "도구를 일부러 최소화하고, 실패했던 경험을 규칙으로 남긴다",
+      "AI를 붙인 서비스·제품을 실제로 배포해 사용자/매출이 있다",
+      "'가벼운 처리 먼저, 무거운 AI는 필요할 때만' 구조를 짠다"
+    ],
+    desc:"AI를 도구가 아니라 인프라로 다루는 소수입니다. 시스템을 '짓는' 능력은 이미 최상위권입니다. 이제 남은 건 만든 것을 스스로 '측정'하는 마지막 단계입니다.",
+    key:"만든 것을 숫자로 측정하세요. 어느 단계에서 새는지 보이면 Level 5입니다. — 가장 어렵고, 가장 큰 차이." },
+  { lv:"LEVEL 5", name:"검증자", emo:"👑", tag:"스스로 개선되는 단계",
+    head:"이 영역까지 왔나요?", hemo:"📊",
+    qs:[
+      "내 AI 시스템의 결과 품질을 점수나 지표로 측정하고 있다",
+      "최종 결과뿐 아니라 '어느 단계에서 틀렸는지'를 추적할 수 있다",
+      "실패 사례를 모아 시스템을 개선하는 루프가 돌아간다",
+      "사람이 직접 라벨링한 기준으로 AI 판정의 정확도를 보정한다"
+    ],
+    desc:"극소수만 도달하는 단계입니다. 시스템이 스스로 측정하고, 실패에서 배우며, 사람 기준으로 보정됩니다. AI를 '만드는 사람'을 넘어 'AI가 알아서 좋아지게 만드는 사람'입니다.",
+    key:"이미 정상입니다. 이제 이 측정 체계 자체를 콘텐츠·강의·제품으로 만들어 다른 사람의 단계를 끌어올릴 차례입니다." }
+];
+
+// build quiz
+const quiz = document.getElementById('quiz');
+let qIndex = 0;
+levels.forEach((L, li)=>{
+  const group = document.createElement('div');
+  group.className = 'level';
+  group.innerHTML =
+    '<div class="level-head"><span class="ttl">'+L.head+'</span>'+
+    '<span class="emo">'+L.hemo+'</span></div>';
+  L.qs.forEach((q)=>{
+    qIndex++;
+    const n = qIndex;
+    const row = document.createElement('div');
+    row.className = 'q';
+    row.dataset.level = li;
+    row.innerHTML = '<div class="box">'+CHECK_SVG+'</div>'+
+      '<div class="txt"><span class="num">'+n+'.</span>'+q+'</div>';
+    row.addEventListener('click', ()=>{
+      row.classList.toggle('on');
+      updateProgress();
+    });
+    group.appendChild(row);
+  });
+  quiz.appendChild(group);
+});
+
+function updateProgress(){
+  const total = document.querySelectorAll('.q').length;
+  const on = document.querySelectorAll('.q.on').length;
+  document.getElementById('pfill').style.width = (on/total*100)+'%';
+  document.getElementById('pcount').textContent = on;
+}
+
+// scoring: highest level reached (>=2 checks), with a skip-guard
+// so you can't jump a level you completely skipped.
+function computeLevel(){
+  const counts = [0,0,0,0,0];
+  document.querySelectorAll('.q.on').forEach(q=>{
+    counts[+q.dataset.level]++;
+  });
+  const totalOn = counts.reduce((a,b)=>a+b,0);
+
+  // 1) highest level with 2+ checks = reached
+  let reached = -1;
+  for(let i=0;i<5;i++){
+    if(counts[i] >= 2) reached = i;
+  }
+  // nothing solidly reached -> Level 1
+  if(reached === -1){
+    return { result:0, counts, totalOn };
+  }
+  // 2) skip-guard: if the level directly below is completely empty (0),
+  //    step down one — you must have touched the step below.
+  let result = reached;
+  while(result > 0 && counts[result-1] === 0){
+    result--;
+  }
+  return { result, counts, totalOn };
+}
+
+document.getElementById('runBtn').addEventListener('click', ()=>{
+  const { result, totalOn } = computeLevel();
+  const L = levels[result];
+  document.getElementById('rEmo').textContent = L.emo;
+  document.getElementById('rScore').textContent = '체크 '+totalOn+'개 · 진단 결과';
+  document.getElementById('rLv').textContent = L.lv;
+  document.getElementById('rName').textContent = L.name+' · '+L.tag;
+  document.getElementById('rDesc').textContent = L.desc;
+  document.getElementById('rKey').textContent = L.key;
+
+  const ladder = document.getElementById('rLadder');
+  ladder.innerHTML = '';
+  levels.forEach((x,i)=>{
+    const cls = i<result ? 'done' : (i===result ? 'cur' : '');
+    const mark = i<result ? '✓' : (i===result ? '● 현재' : '○');
+    ladder.innerHTML += '<div class="rung '+cls+'"><span class="r-lv">'+x.lv.replace('LEVEL ','Lv.')+'</span>'+
+      '<span>'+x.name+'</span><span class="r-emo">'+(i<result?'✓':(i===result?x.emo:''))+'</span></div>';
+  });
+
+  document.getElementById('result').style.display='block';
+  document.getElementById('result').scrollIntoView({behavior:'smooth'});
+  window._lastResult = L;
+});
+
+document.getElementById('copyBtn').addEventListener('click', ()=>{
+  const L = window._lastResult;
+  const txt = '저는 AI 활용 '+L.lv+' ['+L.name+'] 단계가 나왔어요! ('+L.tag+')\n🔑 '+L.key+'\n\n#AI자가진단 #1인기업 #비즈니스아키텍트';
+  navigator.clipboard.writeText(txt).then(()=>{
+    const b=document.getElementById('copyBtn'); const o=b.textContent;
+    b.textContent='✓ 복사되었습니다!'; setTimeout(()=>b.textContent=o,1800);
+  });
+});
+
+function resetQuiz(){
+  document.querySelectorAll('.q.on').forEach(q=>q.classList.remove('on'));
+  document.getElementById('result').style.display='none';
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
